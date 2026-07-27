@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Coordinator Desk — MAP Portal</title>
+<link rel="icon" type="image/png" href="sibsa-logo.png" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand brand-row"><span class="brand-mark">SIBSA</span> MAP Portal <small>Coordinator Desk</small></div>
+  <div class="who">
+    <span id="whoName"></span>
+    <button id="profileBtn" class="btn btn-ghost btn-small" type="button">My Profile</button>
+    <button id="logoutBtn">Log out</button>
+  </div>
+</div>
+
+<div class="shell">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Review queue</span>
+      <h1>Coordinator Desk</h1>
+    </div>
+    <div>
+      <select id="filterStatus">
+        <option value="all">All statuses</option>
+        <option value="pending">Pending only</option>
+        <option value="approved">Approved</option>
+        <option value="rejected">Rejected</option>
+        <option value="needs_revision">Needs revision</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="alertBox"></div>
+  <p class="helper-text">As a coordinator you can award up to 50 points per submission. Ask an admin for anything higher.</p>
+
+  <div class="panel">
+    <h2>Request a certificate</h2>
+    <p class="helper-text">Ask all students, or a specific set of students, to submit a particular certificate by a deadline.</p>
+    <form id="certRequestForm">
+      <label for="creqTitle">Certificate title</label>
+      <input id="creqTitle" type="text" required placeholder="e.g. NPTEL Course Completion Certificate" />
+      <label for="creqDescription">Description / instructions <span style="text-transform:none;font-weight:400;">(optional)</span></label>
+      <textarea id="creqDescription" rows="2" style="width:100%;box-sizing:border-box;"></textarea>
+      <label for="creqDeadline">Deadline</label>
+      <input id="creqDeadline" type="datetime-local" required />
+      <label>Who is this for?</label>
+      <div style="display:flex; gap:16px; margin-bottom:10px;">
+        <label style="display:flex; align-items:center; gap:6px; text-transform:none; font-weight:400;"><input type="radio" name="creqTarget" value="all" checked /> All active students</label>
+        <label style="display:flex; align-items:center; gap:6px; text-transform:none; font-weight:400;"><input type="radio" name="creqTarget" value="specific" /> Specific students</label>
+      </div>
+      <div id="creqStudentPicker" style="display:none; max-height:180px; overflow-y:auto; border:1px solid var(--line); border-radius:8px; padding:10px; margin-bottom:14px;"></div>
+      <button type="submit" class="btn btn-brass" style="width:100%;">Send certificate request</button>
+    </form>
+
+    <h2 style="margin-top:26px;">Certificate requests</h2>
+    <div id="certRequestsList"></div>
+  </div>
+
+  <div class="panel">
+    <h2>All student submissions</h2>
+    <div id="ledgerList" class="ledger"></div>
+  </div>
+</div>
+
+
+<div id="profileModal" style="display:none;position:fixed;inset:0;background:rgba(15,29,54,.72);z-index:9999;padding:24px;overflow-y:auto;">
+<div style="max-width:680px;margin:40px auto;background:#fff;border-radius:18px;padding:28px;position:relative;">
+<button id="closeProfileBtn" type="button" style="position:absolute;right:18px;top:14px;border:0;background:transparent;font-size:28px;cursor:pointer;">×</button>
+<span class="eyebrow">Coordinator account</span><h2>My Profile</h2><div id="profileAlert"></div>
+<form id="profileForm"><label>Full name</label><input id="profileName" required><label>Email</label><input id="profileEmail" disabled><label>Phone number</label><input id="profilePhone"><label>Department</label><input id="profileDepartment"><label>Bio</label><textarea id="profileBio" rows="4" maxlength="500" style="width:100%;box-sizing:border-box"></textarea><hr style="margin:22px 0;border:0;border-top:1px solid var(--line);"><h3>Change Password</h3><label>Current password</label><input id="currentPassword" type="password"><label>New password</label><input id="newPassword" type="password" minlength="6"><label>Confirm new password</label><input id="confirmPassword" type="password" minlength="6"><button class="btn btn-brass" style="width:100%" type="submit">Save Changes</button></form></div></div>
+<script src="api.js"></script>
+<script>
+  const user = Api.requireAuth(['coordinator', 'admin']);
+  document.getElementById('whoName').textContent = user.name + ' · Coordinator';
+  document.getElementById('logoutBtn').addEventListener('click', Api.logout);
+  const profileModal=document.getElementById('profileModal');
+  async function loadMyProfile(){ const d=await Api.request('GET','/api/profile'),p=d.profile; document.getElementById('profileName').value=p.name||''; document.getElementById('profileEmail').value=p.email||''; document.getElementById('profilePhone').value=p.phone||''; document.getElementById('profileDepartment').value=p.department||''; document.getElementById('profileBio').value=p.bio||'';  }
+  document.getElementById('profileBtn').addEventListener('click',async()=>{profileModal.style.display='block';await loadMyProfile();});
+  document.getElementById('closeProfileBtn').addEventListener('click',()=>profileModal.style.display='none');
+  document.getElementById('profileForm').addEventListener('submit',async e=>{e.preventDefault();const payload={name:document.getElementById('profileName').value.trim(),phone:document.getElementById('profilePhone').value.trim(),department:document.getElementById('profileDepartment').value.trim(),bio:document.getElementById('profileBio').value.trim()}; try{await Api.request('PUT','/api/profile',payload);const c=document.getElementById('currentPassword').value,n=document.getElementById('newPassword').value,x=document.getElementById('confirmPassword').value;if(c||n||x){if(!c||!n||n!==x)throw new Error('Enter current password and matching new passwords.');await Api.request('PUT','/api/account/change-password',{currentPassword:c,newPassword:n});}document.getElementById('profileAlert').innerHTML='<div class="alert success">Profile updated successfully.</div>';await loadMyProfile();}catch(err){document.getElementById('profileAlert').innerHTML='<div class="alert error">'+Api.escapeHtml(err.message)+'</div>';}});
+
+
+  const alertBox = document.getElementById('alertBox');
+  function showAlert(type, msg) {
+    alertBox.innerHTML = `<div class="alert ${type}">${Api.escapeHtml(msg)}</div>`;
+    setTimeout(() => { alertBox.innerHTML = ''; }, 4000);
+  }
+
+  const STATUS_LABEL = {
+    approved: 'Approved',
+    rejected: 'Rejected',
+    pending: 'Pending review',
+    needs_revision: 'Needs revision',
+  };
+
+  const HARDCOPY_TEXT = 'Please submit a hardcopy of this certificate to the coordinator\'s office for physical verification.';
+
+  let allSubs = [];
+
+  function renderLedger() {
+    const filter = document.getElementById('filterStatus').value;
+    const list = document.getElementById('ledgerList');
+    const filtered = filter === 'all' ? allSubs : allSubs.filter(s => s.status === filter);
+    const sorted = [...filtered].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+    if (!sorted.length) {
+      list.innerHTML = `<div class="empty-state"><span class="glyph">—</span>Nothing here right now.</div>`;
+      return;
+    }
+
+    list.innerHTML = sorted.map(s => `
+      <div class="ledger-row">
+        <div class="ledger-date">${Api.fmtDate(s.createdAt)}</div>
+        <div class="ledger-body">
+          <div class="title">${Api.escapeHtml(s.title)}<span class="category-tag">${Api.escapeHtml(s.category || 'Certification')}</span></div>
+          <div class="meta">${Api.escapeHtml(s.studentName)} · PRN <span class="mono">${Api.escapeHtml(s.studentPrn || '—')}</span> · <span class="view-profile-link" data-student-id="${s.studentId}">View student account</span></div>
+          <button type="button" class="btn btn-ghost btn-small view-certificate-btn" data-link="${Api.escapeHtml(s.driveLink)}">View Certificate</button>
+          ${s.description ? `<div class="desc">${Api.escapeHtml(s.description)}</div>` : ''}
+          <form class="review-form" data-id="${s.id}" style="margin-top:14px;">
+            <div style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap;">
+              <div style="width:110px; margin-bottom:0;">
+                <label style="margin-bottom:4px;">Points</label>
+                <input type="number" min="0" max="50" class="pts-input" value="${s.points || 0}" style="margin-bottom:0;" />
+              </div>
+              <div style="width:170px; margin-bottom:0;">
+                <label style="margin-bottom:4px;">Decision</label>
+                <select class="status-input" style="margin-bottom:0;">
+                  <option value="pending" ${s.status === 'pending' ? 'selected' : ''}>Pending</option>
+                  <option value="approved" ${s.status === 'approved' ? 'selected' : ''}>Approve</option>
+                  <option value="needs_revision" ${s.status === 'needs_revision' ? 'selected' : ''}>Needs revision</option>
+                  <option value="rejected" ${s.status === 'rejected' ? 'selected' : ''}>Reject</option>
+                </select>
+              </div>
+              <div style="flex:1; min-width:200px; margin-bottom:0;">
+                <label style="margin-bottom:4px;">Feedback</label>
+                <input type="text" class="feedback-input" value="${Api.escapeHtml(s.feedback || '')}" style="margin-bottom:0;" />
+              </div>
+            </div>
+            <div style="display:flex; gap:10px; margin-top:10px;">
+              <button type="button" class="btn btn-ghost btn-small hardcopy-btn">+ Request hardcopy</button>
+              <button type="submit" class="btn btn-brass btn-small">Save decision</button>
+            </div>
+          </form>
+        </div>
+        <div class="ledger-side">
+          <span class="stamp ${s.status}">${STATUS_LABEL[s.status] || s.status}</span>
+        </div>
+      </div>
+    `).join('');
+
+    document.querySelectorAll('.view-profile-link').forEach(link => {
+      link.addEventListener('click', async () => {
+        try {
+          const data = await Api.request('GET', `/api/coordinator/students/${link.dataset.studentId}/profile`);
+          Api.renderProfileModal(data.profile);
+        } catch (err) {
+          showAlert('error', err.message);
+        }
+      });
+    });
+
+    document.querySelectorAll('.view-certificate-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.open(btn.dataset.link, '_blank', 'noopener');
+      });
+    });
+
+    document.querySelectorAll('.hardcopy-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const form = btn.closest('.review-form');
+        form.querySelector('.feedback-input').value = HARDCOPY_TEXT;
+        form.querySelector('.status-input').value = 'needs_revision';
+      });
+    });
+
+    document.querySelectorAll('.review-form').forEach(form => {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = form.dataset.id;
+        const points = Number(form.querySelector('.pts-input').value);
+        const status = form.querySelector('.status-input').value;
+        const feedback = form.querySelector('.feedback-input').value;
+        try {
+          await Api.request('PUT', `/api/coordinator/submissions/${id}`, { points, status, feedback });
+          showAlert('success', 'Review saved.');
+          loadData();
+        } catch (err) {
+          showAlert('error', err.message);
+        }
+      });
+    });
+  }
+
+  async function loadData() {
+    try {
+      const data = await Api.request('GET', '/api/coordinator/submissions');
+      allSubs = data.submissions;
+      renderLedger();
+    } catch (err) {
+      showAlert('error', err.message);
+    }
+  }
+
+  document.getElementById('filterStatus').addEventListener('change', renderLedger);
+  loadData();
+
+  // ---------- Certificate requests ----------
+  const CREQ_STATUS_LABEL = { active: 'Active', expired: 'Deadline passed', closed: 'Closed' };
+  const CREQ_STATUS_CLASS = { active: 'approved', expired: 'rejected', closed: 'needs_revision' };
+  let cachedStudentsForCreq = [];
+
+  document.querySelectorAll('input[name="creqTarget"]').forEach(radio => {
+    radio.addEventListener('change', () => {
+      const picker = document.getElementById('creqStudentPicker');
+      picker.style.display = document.querySelector('input[name="creqTarget"]:checked').value === 'specific' ? 'block' : 'none';
+    });
+  });
+
+  async function loadStudentsForCreq() {
+    const data = await Api.request('GET', '/api/coordinator/students');
+    cachedStudentsForCreq = data.students;
+    const picker = document.getElementById('creqStudentPicker');
+    if (!cachedStudentsForCreq.length) {
+      picker.innerHTML = `<div class="empty-state" style="padding:8px 0;">No active students yet.</div>`;
+      return;
+    }
+    picker.innerHTML = cachedStudentsForCreq.map(s => `
+      <label style="display:flex; align-items:center; gap:8px; padding:4px 0; text-transform:none; font-weight:400;">
+        <input type="checkbox" class="creq-student-cb" value="${s.id}" />
+        ${Api.escapeHtml(s.name)} <span class="mono" style="font-size:0.75rem;color:var(--ink-soft);">PRN ${Api.escapeHtml(s.prn || '—')}</span>
+      </label>
+    `).join('');
+  }
+
+  document.getElementById('certRequestForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const title = document.getElementById('creqTitle').value.trim();
+    const description = document.getElementById('creqDescription').value.trim();
+    const deadlineLocal = document.getElementById('creqDeadline').value;
+    const target = document.querySelector('input[name="creqTarget"]:checked').value;
+    let targetStudentIds = [];
+    if (target === 'specific') {
+      targetStudentIds = Array.from(document.querySelectorAll('.creq-student-cb:checked')).map(cb => cb.value);
+      if (!targetStudentIds.length) return showAlert('error', 'Pick at least one student, or choose "All active students".');
+    }
+    try {
+      await Api.request('POST', '/api/admin/certificate-requests', {
+        title, description,
+        deadline: new Date(deadlineLocal).toISOString(),
+        targetStudentIds,
+      });
+      showAlert('success', 'Certificate request sent.');
+      e.target.reset();
+      document.getElementById('creqStudentPicker').style.display = 'none';
+      loadCertRequests();
+    } catch (err) {
+      showAlert('error', err.message);
+    }
+  });
+
+  async function loadCertRequests() {
+    const data = await Api.request('GET', '/api/admin/certificate-requests');
+    const list = document.getElementById('certRequestsList');
+    if (!data.requests.length) {
+      list.innerHTML = `<div class="empty-state" style="padding:16px 0;">No certificate requests yet.</div>`;
+      return;
+    }
+    const sorted = [...data.requests].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    list.innerHTML = sorted.map(r => `
+      <div style="padding:12px 0; border-bottom:1px dashed var(--line);">
+        <div style="display:flex; justify-content:space-between; gap:10px; align-items:flex-start; flex-wrap:wrap;">
+          <div>
+            <div style="font-weight:600;">${Api.escapeHtml(r.title)}</div>
+            <div style="font-size:0.78rem; color:var(--ink-soft);">Deadline: ${Api.fmtDate(r.deadline)} · ${r.submittedCount}/${r.targetCount} submitted · by ${Api.escapeHtml(r.createdByName)} (${r.createdByRole})</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-shrink:0; align-items:center;">
+            <span class="stamp ${CREQ_STATUS_CLASS[r.effectiveStatus] || ''}">${CREQ_STATUS_LABEL[r.effectiveStatus] || r.effectiveStatus}</span>
+            <button class="btn btn-ghost btn-small" data-id="${r.id}" data-action="view-creq">View</button>
+            ${r.status === 'closed'
+              ? `<button class="btn btn-ghost btn-small" data-id="${r.id}" data-action="reopen-creq">Reopen</button>`
+              : `<button class="btn btn-ghost btn-small" data-id="${r.id}" data-action="close-creq">Close</button>`}
+            <button class="btn btn-danger btn-small" data-id="${r.id}" data-action="delete-creq">Delete</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    list.querySelectorAll('[data-action="view-creq"]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        try {
+          const detail = await Api.request('GET', `/api/admin/certificate-requests/${btn.dataset.id}/detail`);
+          renderCertRequestDetail(detail);
+        } catch (err) {
+          showAlert('error', err.message);
+        }
+      });
+    });
+    list.querySelectorAll('[data-action="close-creq"]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        try {
+          await Api.request('PUT', `/api/admin/certificate-requests/${btn.dataset.id}/close`);
+          showAlert('success', 'Request closed.');
+          loadCertRequests();
+        } catch (err) { showAlert('error', err.message); }
+      });
+    });
+    list.querySelectorAll('[data-action="reopen-creq"]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        try {
+          await Api.request('PUT', `/api/admin/certificate-requests/${btn.dataset.id}/reopen`);
+          showAlert('success', 'Request reopened.');
+          loadCertRequests();
+        } catch (err) { showAlert('error', err.message); }
+      });
+    });
+    list.querySelectorAll('[data-action="delete-creq"]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('Delete this certificate request and all its submissions?')) return;
+        try {
+          await Api.request('DELETE', `/api/admin/certificate-requests/${btn.dataset.id}`);
+          showAlert('success', 'Request deleted.');
+          loadCertRequests();
+        } catch (err) { showAlert('error', err.message); }
+      });
+    });
+  }
+
+  function renderCertRequestDetail(detail) {
+    const submittedHtml = detail.submissions.length
+      ? detail.submissions.map(s => `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px dashed var(--line);">
+            <div>${Api.escapeHtml(s.studentName)} <span class="mono" style="font-size:0.75rem;color:var(--ink-soft);">PRN ${Api.escapeHtml(s.prn || '—')}</span></div>
+            <button type="button" class="btn btn-ghost btn-small creq-view-link-btn" data-link="${Api.escapeHtml(s.driveLink)}">View link</button>
+          </div>
+        `).join('')
+      : `<div class="empty-state" style="padding:12px 0;">No submissions yet.</div>`;
+
+    const pendingHtml = detail.pendingStudents.length
+      ? detail.pendingStudents.map(s => `<div style="padding:4px 0;">${Api.escapeHtml(s.name)} <span class="mono" style="font-size:0.75rem;color:var(--ink-soft);">PRN ${Api.escapeHtml(s.prn || '—')}</span></div>`).join('')
+      : `<div class="empty-state" style="padding:12px 0;">Everyone targeted has submitted.</div>`;
+
+    Api.openModal(`
+      <h2 style="margin-bottom:4px;">${Api.escapeHtml(detail.request.title)}</h2>
+      <div style="font-size:0.8rem; color:var(--ink-soft); margin-bottom:14px;">Deadline: ${Api.fmtDate(detail.request.deadline)}${detail.request.description ? ' · ' + Api.escapeHtml(detail.request.description) : ''}</div>
+      <h3 style="font-size:0.9rem; margin-bottom:8px;">Submitted (${detail.submissions.length})</h3>
+      <div style="margin-bottom:18px;">${submittedHtml}</div>
+      <h3 style="font-size:0.9rem; margin-bottom:8px;">Still pending (${detail.pendingStudents.length})</h3>
+      <div>${pendingHtml}</div>
+    `);
+
+    document.querySelectorAll('.creq-view-link-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.open(btn.dataset.link, '_blank', 'noopener');
+      });
+    });
+  }
+
+  loadStudentsForCreq();
+  loadCertRequests();
+</script>
+<script>
+(async()=>{try{const r=await fetch('/api/public/website-status');const d=await r.json();if(d.offline){document.body.innerHTML=`<div style="min-height:100vh;display:grid;place-items:center;background:#142544;color:white;padding:24px;text-align:center;font-family:Arial,sans-serif"><div><div style="font-size:48px">🛠️</div><h1>Website Temporarily Unavailable</h1><p>${String(d.message||'The SIBSA MAP Portal is under maintenance.').replace(/[<>]/g,'')}</p></div></div>`;}}catch(e){}})();
+</script>
+</body>
+</html>

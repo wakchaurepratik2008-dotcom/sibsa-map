@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>SIBSA MAP Portal</title>
+
+  <link rel="icon" type="image/png" href="sibsa-logo.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- =====================================================
+       TOP NAVIGATION
+  ====================================================== -->
+
+  <nav class="topnav">
+
+    <div class="brand-block">
+
+      <img
+        src="sibsa-logo.png"
+        alt="SIBSA logo"
+        class="brand-logo"
+      />
+
+      <div>
+        <div class="brand-name">MAP Portal</div>
+        <div class="brand-tag">Integrated B.Tech</div>
+      </div>
+
+    </div>
+
+
+    <div class="nav-links">
+
+      <a class="topnav-item" href="student-login.html">
+
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M21.42 10.92a1 1 0 0 0-.02-1.84L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.83l8.57 3.91a2 2 0 0 0 1.66 0z"/>
+          <path d="M22 10.5v6"/>
+          <path d="M6 12.5V16c0 1.66 2.69 3 6 3s6-1.34 6-3v-3.5"/>
+        </svg>
+
+        Student Login
+
+      </a>
+
+
+      <a class="topnav-item" href="admin-login.html">
+
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/>
+          <path d="m21 2-9.6 9.6"/>
+          <circle cx="7.5" cy="15.5" r="5.5"/>
+        </svg>
+
+        Admin Login
+
+      </a>
+
+
+      <a class="topnav-item" href="coordinator-login.html">
+
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <rect x="8" y="2" width="8" height="4" rx="1"/>
+          <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+          <path d="m9 14 2 2 4-4"/>
+        </svg>
+
+        Coordinator Login
+
+      </a>
+
+
+      <button class="topnav-item" data-tab="records" type="button">
+
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M4 4h6l2 2h8v14H4z"/>
+          <path d="M4 9h16"/>
+        </svg>
+
+        Records
+
+      </button>
+
+
+      <button class="topnav-item" data-tab="leaderboard" type="button">
+
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M8 21v-7H4v7"/>
+          <path d="M14 21V9h-4v12"/>
+          <path d="M20 21V4h-4v17"/>
+        </svg>
+
+        Leaderboard
+
+      </button>
+
+
+      <button class="topnav-item" data-tab="mapping" type="button">
+
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/>
+          <path d="M9 3v15"/>
+          <path d="M15 6v15"/>
+        </svg>
+
+        Student Mapping
+
+      </button>
+
+    </div>
+
+  </nav>
+
+
+  <!-- =====================================================
+       HERO SECTION
+  ====================================================== -->
+
+  <div class="hero-section">
+
+    <div class="hero-sibsa">
+      SIBSA
+    </div>
+
+    <div class="hero-system">
+      Student Mapping System
+    </div>
+
+    <div class="hero-underline"></div>
+
+    <div class="hero-subtitle">
+      SIBSA — Sanjivani Integrated B.Tech Students' Association
+    </div>
+
+    <p class="hero-desc">
+      The official student body of the Integrated B.Tech Department,
+      Sanjivani University. Working together for academic excellence,
+      innovation, and student development.
+    </p>
+
+  </div>
+
+
+  <!-- =====================================================
+       VISION AND MISSION
+  ====================================================== -->
+
+  <div class="vm-grid">
+
+    <div class="vm-card">
+
+      <div>
+
+        <h3>Our Vision</h3>
+
+        <div class="vm-underline"></div>
+
+        <p>
+          To build a dynamic and supportive student community that
+          encourages innovation, leadership, and academic excellence among
+          the students of the Integrated B.Tech Department at Sanjivani
+          University. SIBSA aims to create an environment where students are
+          motivated to learn, explore new ideas, and contribute positively
+          to their academic and professional growth.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <div class="vm-card">
+
+      <div>
+
+        <h3>Our Mission</h3>
+
+        <div class="vm-underline"></div>
+
+        <ul>
+
+          <li>
+            Organize academic, technical, and co-curricular activities that
+            enhance student learning.
+          </li>
+
+          <li>
+            Provide opportunities for students to develop leadership and
+            teamwork skills.
+          </li>
+
+          <li>
+            Strengthen communication between students, faculty members, and
+            the department.
+          </li>
+
+          <li>
+            Support initiatives that contribute to the overall development
+            of students.
+          </li>
+
+          <li>
+            Create a platform where students can express ideas, collaborate,
+            and grow together.
+          </li>
+
+        </ul>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       MAIN CONTENT
+  ====================================================== -->
+
+  <div class="explore-section">
+
+
+    <!-- =================================================
+         RECORDS VAULT
+    ================================================== -->
+
+    <div
+      class="home-panel"
+      id="panel-records"
+    >
+
+      <div class="panel-heading">
+
+        <h2>Records Vault</h2>
+
+        <p>
+          Semester-wise MAP documentation stored on Google Drive.
+          Enter the password provided by your admin to view the links.
+        </p>
+
+      </div>
+
+
+      <div id="recordsLocked">
+
+        <div class="vault-lock">
+
+          <div class="lock-icon">🔒</div>
+
+          <div id="recordsAlert"></div>
+
+          <form id="recordsUnlockForm">
+
+            <label for="recordsPassword">
+              Records password
+            </label>
+
+            <input
+              id="recordsPassword"
+              type="password"
+              required
+            />
+
+            <button
+              type="submit"
+              class="btn btn-brass"
+              style="width:100%;"
+            >
+              Unlock records
+            </button>
+
+          </form>
+
+        </div>
+
+      </div>
+
+
+      <div
+        id="recordsUnlocked"
+        style="display:none;"
+      >
+
+        <div class="search-bar">
+
+          <input
+            type="text"
+            id="recordsSearch"
+            placeholder="Search records..."
+          />
+
+        </div>
+
+        <div id="recordsList"></div>
+
+      </div>
+
+    </div>
+
+
+    <!-- =================================================
+         STUDENT MAPPING
+    ================================================== -->
+
+    <div
+      class="home-panel"
+      id="panel-mapping"
+    >
+
+      <div class="panel-heading">
+
+        <h2>
+          Student Mapping — How Points Are Earned
+        </h2>
+
+        <p>
+          A simple guide to Sanjivani University's Mandatory Activity
+          Points (MAP) rule, for the
+          <strong>Integrated B.Tech</strong>
+          programme.
+        </p>
+
+      </div>
+
+
+      <div class="map-hero-stat">
+
+        <div class="program-name">
+          Integrated B.Tech · 6 Years · Admitted A.Y. 2025–26 onwards
+        </div>
+
+        <div class="total-points">
+
+          120
+
+          <span>
+            total points needed to graduate (Years 1–6)
+          </span>
+
+        </div>
+
+      </div>
+
+
+      <p
+        class="helper-text"
+        style="margin:16px 0 20px; font-size:0.85rem;"
+      >
+
+        In short: every student needs
+        <strong>120 points by the end of Year 6</strong>.
+
+        You earn points by doing things you'd probably do anyway —
+        certifications, competitions, sports, volunteering, clubs — and
+        getting a certificate for it.
+
+        Pick activities from any of the 5 categories below; there's no
+        limit on how many points you earn in one category, as long as you
+        hit the minimum for the year.
+
+      </p>
+
+
+      <h3 style="font-size:1rem; margin-bottom:14px;">
+        The 5 categories, in plain words
+      </h3>
+
+
+      <div
+        class="cat-grid"
+        id="catGrid"
+      ></div>
+
+
+      <h3 style="font-size:1rem; margin:28px 0 12px;">
+        Minimum points required per year
+      </h3>
+
+
+      <div class="year-table-wrap">
+
+        <table>
+
+          <thead>
+
+            <tr>
+              <th>Programme</th>
+              <th>Year 1</th>
+              <th>Year 2</th>
+              <th>Year 3</th>
+              <th>Year 4</th>
+              <th>Year 5</th>
+              <th>Year 6</th>
+              <th>Total</th>
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            <tr>
+              <td>Integrated B.Tech</td>
+              <td>15</td>
+              <td>15</td>
+              <td>20</td>
+              <td>25</td>
+              <td>30</td>
+              <td>15</td>
+              <td><strong>120</strong></td>
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+
+      <p
+        class="helper-text"
+        style="margin-top:-8px;"
+      >
+        Can't hit a year's minimum? Apply in writing to your Class Teacher
+        and get HoD/Dean approval to carry the shortfall into next year —
+        per the university circular.
+      </p>
+
+
+      <h3 style="font-size:1rem; margin:28px 0 12px;">
+        Full activity list — tap a category to open it
+      </h3>
+
+
+      <div class="search-bar">
+
+        <input
+          type="text"
+          id="mappingSearch"
+          placeholder="Search any activity, e.g. 'internship' or 'sports'…"
+        />
+
+      </div>
+
+
+      <div id="mappingAccordion"></div>
+
+    </div>
+
+
+    <!-- =================================================
+         LEADERBOARD
+    ================================================== -->
+
+    <div
+      class="home-panel"
+      id="panel-leaderboard"
+    >
+
+      <div class="panel-heading">
+
+        <h2>
+          Leaderboard — Top Performers
+        </h2>
+
+        <p>
+          Ranked by total approved MAP points.
+          Filter by year or department, or search for a specific student.
+        </p>
+
+      </div>
+
+
+      <div class="search-bar">
+
+        <input
+          type="text"
+          id="lbSearch"
+          placeholder="Search student..."
+        />
+
+
+        <select id="lbYearFilter">
+
+          <option value="">All years</option>
+          <option value="1">Year 1</option>
+          <option value="2">Year 2</option>
+          <option value="3">Year 3</option>
+          <option value="4">Year 4</option>
+          <option value="5">Year 5</option>
+          <option value="6">Year 6</option>
+
+        </select>
+
+
+        <select id="lbDeptFilter">
+
+          <option value="">
+            All departments
+          </option>
+
+        </select>
+
+      </div>
+
+
+      <div class="panel">
+
+        <table>
+
+          <thead>
+
+            <tr>
+              <th>Rank</th>
+              <th>Student</th>
+              <th>PRN</th>
+              <th>Year</th>
+              <th>Department</th>
+              <th>Points</th>
+            </tr>
+
+          </thead>
+
+          <tbody id="lbTableBody"></tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       FOOTER
+  ====================================================== -->
+
+  <footer class="site-footer">
+
+    <div class="footer-inner">
+
+      <div class="footer-brand">
+
+        <img
+          src="sibsa-logo.png"
+          alt="SIBSA logo"
+          class="footer-logo"
+        />
+
+        <div>
+
+          <div class="name">
+            SIBSA
+          </div>
+
+          <div class="full-name">
+            Sanjivani Integrated B.Tech Students' Association
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <div class="footer-grid">
+
+        <div>
+
+          <h3>Contact Us</h3>
+
+          <ul>
+
+            <li>
+              Sanjivani University, Kopargaon,
+              Near Shirdi, Ahilyanagar (Ahmednagar), 423601
+            </li>
+
+            <li>
+              <a
+                class="official-email"
+                href="mailto:sibsa.connect@gmail.com"
+              >
+                ✉ sibsa.connect@gmail.com
+              </a>
+            </li>
+
+          </ul>
+
+        </div>
+
+
+        <div>
+
+          <h3>Follow Us</h3>
+
+          <div class="social-row">
+
+
+            <!-- Instagram -->
+
+            <a
+              class="social-icon instagram"
+              href="https://www.instagram.com/sibsa_integrated_b.tech/?hl=en"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram"
+              title="Instagram"
+            >
+
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.5-3.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5z"
+                />
+              </svg>
+
+            </a>
+
+
+            <!-- LinkedIn -->
+
+            <a
+              class="social-icon linkedin"
+              href="https://www.linkedin.com/in/sanjivani-university-integrated-b-tech-b54688374/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn"
+              title="LinkedIn"
+            >
+
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  d="M6.5 8.5H3V21h3.5V8.5zM4.75 3A2.05 2.05 0 1 0 4.75 7.1 2.05 2.05 0 0 0 4.75 3zM21 13.8c0-3.8-2-5.6-4.7-5.6-2.2 0-3.2 1.2-3.7 2V8.5H9.1V21h3.5v-6.2c0-1.6.3-3.2 2.4-3.2 2.1 0 2.1 1.9 2.1 3.3V21H21v-7.2z"
+                />
+              </svg>
+
+            </a>
+
+
+            <!-- YouTube -->
+
+            <a
+              class="social-icon youtube"
+              href="https://www.youtube.com/@KalpanaJoshi-h5e"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="YouTube"
+              title="YouTube"
+            >
+
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4L15.8 12l-6.2 3.6z"
+                />
+              </svg>
+
+            </a>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <div class="footer-bottom">
+        SIBSA MAP Portal · Sanjivani University, Kopargaon
+      </div>
+
+    </div>
+
+  </footer>
+
+
+  <!-- =====================================================
+       JAVASCRIPT FILES
+  ====================================================== -->
+
+  <script src="api.js"></script>
+  <script src="mapping-data.js"></script>
+
+
+  <script>
+
+    /* =====================================================
+       TAB SWITCHING
+    ====================================================== */
+
+    const tabButtons =
+      document.querySelectorAll('.topnav-item[data-tab]');
+
+    const panels =
+      document.querySelectorAll('.home-panel');
+
+
+    function activateTab(tabName) {
+
+      if (tabName === 'home') {
+
+        tabButtons.forEach(button =>
+          button.classList.remove('active')
+        );
+
+        panels.forEach(panel =>
+          panel.classList.remove('active')
+        );
+
+        window.scrollTo({
+          top: 0,
+          behavior: 'instant'
+        });
+
+        return;
+      }
+
+
+      tabButtons.forEach(button => {
+
+        button.classList.toggle(
+          'active',
+          button.dataset.tab === tabName
+        );
+
+      });
+
+
+      panels.forEach(panel => {
+
+        panel.classList.toggle(
+          'active',
+          panel.id === `panel-${tabName}`
+        );
+
+      });
+
+
+      if (tabName === 'leaderboard') {
+        loadLeaderboard();
+      }
+
+
+      const selectedPanel =
+        document.getElementById(`panel-${tabName}`);
+
+
+      if (selectedPanel) {
+
+        selectedPanel.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
+
+      }
+
+    }
+
+
+    tabButtons.forEach(button => {
+
+      button.addEventListener('click', () => {
+
+        activateTab(button.dataset.tab);
+
+      });
+
+    });
+
+
+    /* IMPORTANT:
+       Website opens on the homepage.
+       No Student Mapping auto-redirect.
+    */
+
+    activateTab('home');
+
+
+  /* =====================================================
+     RECORDS VAULT
+  ====================================================== */
+
+  const recordsUnlockForm =
+    document.getElementById('recordsUnlockForm');
+
+
+  recordsUnlockForm.addEventListener(
+    'submit',
+    async (event) => {
+
+      event.preventDefault();
+
+
+      const password =
+        document
+          .getElementById('recordsPassword')
+          .value;
+
+
+      const alertBox =
+        document.getElementById('recordsAlert');
+
+
+      const submitButton =
+        recordsUnlockForm.querySelector(
+          'button[type="submit"]'
+        );
+
+
+      alertBox.innerHTML = '';
+
+
+      submitButton.disabled = true;
+
+      submitButton.textContent =
+        'Verifying...';
+
+
+      try {
+
+        const data = await Api.request(
+          'POST',
+          '/api/public/records/unlock',
+          {
+            password
+          }
+        );
+
+
+        if (
+          !data.folder ||
+          !data.folder.link
+        ) {
+
+          throw new Error(
+            'Records folder information was not received from the server.'
+          );
+
+        }
+
+
+        document
+          .getElementById('recordsFolderTitle')
+          .textContent =
+            data.folder.title ||
+            'SIBSA Official Records';
+
+
+        document
+          .getElementById('recordsFolderLink')
+          .href =
+            data.folder.link;
+
+
+        document
+          .getElementById('recordsLocked')
+          .style.display =
+            'none';
+
+
+        document
+          .getElementById('recordsUnlocked')
+          .style.display =
+            'block';
+
+
+        document
+          .getElementById('recordsPassword')
+          .value =
+            '';
+
+      }
+
+      catch (error) {
+
+        alertBox.innerHTML = `
+
+          <div class="alert error">
+
+            ${Api.escapeHtml(
+              error.message ||
+              'Unable to unlock records.'
+            )}
+
+          </div>
+
+        `;
+
+      }
+
+      finally {
+
+        submitButton.disabled = false;
+
+        submitButton.textContent =
+          'Unlock Records';
+
+      }
+
+    }
+  );
+
+    /* =====================================================
+       MAPPING SYSTEM
+    ====================================================== */
+
+    const LEVEL_LABEL = {
+
+      college: 'College',
+
+      zonal: 'Zonal/District',
+
+      state: 'State',
+
+      national: 'National',
+
+      international: 'International'
+
+    };
+
+
+    function pointsBadges(item) {
+
+      if (item.flat != null) {
+
+        return `
+          <span class="pts-badge pts-badge-flat">
+            ${item.flat} pts
+          </span>
+        `;
+
+      }
+
+
+      return Object
+        .entries(item.levels)
+
+        .map(([level, points]) => `
+
+          <span
+            class="pts-badge"
+            title="${LEVEL_LABEL[level]} level"
+          >
+            ${LEVEL_LABEL[level]} ${points}
+          </span>
+
+        `)
+
+        .join('');
+
+    }
+
+
+    function renderCategoryCards() {
+
+      const grid =
+        document.getElementById('catGrid');
+
+
+      grid.innerHTML =
+        window.MAPPING_CATEGORIES.map(category => `
+
+          <div class="cat-card">
+
+            <div class="cat-card-letter">
+              ${category.letter}
+            </div>
+
+            <div>
+
+              <h4>
+                ${Api.escapeHtml(category.name)}
+              </h4>
+
+              <p>
+                ${Api.escapeHtml(category.blurb)}
+              </p>
+
+            </div>
+
+          </div>
+
+        `).join('');
+
+    }
+
+
+    renderCategoryCards();
+
+
+    function renderMappingAccordion(filterText) {
+
+      const query =
+        (filterText || '')
+          .toLowerCase()
+          .trim();
+
+
+      const wrap =
+        document.getElementById('mappingAccordion');
+
+
+      const sections =
+        window.MAPPING_CATEGORIES
+          .map(category => {
+
+
+            const rows =
+              window.MAPPING_ACTIVITIES.filter(activity =>
+
+                activity.catLetter === category.letter &&
+
+                (
+                  !query ||
+
+                  activity.activity
+                    .toLowerCase()
+                    .includes(query) ||
+
+                  category.name
+                    .toLowerCase()
+                    .includes(query) ||
+
+                  (activity.note || '')
+                    .toLowerCase()
+                    .includes(query)
+                )
+
+              );
+
+
+            if (!rows.length) {
+              return '';
+            }
+
+
+            return `
+
+              <details
+                class="cat-accordion"
+                ${query ? 'open' : ''}
+              >
+
+                <summary>
+
+                  <span class="cat-badge">
+                    ${category.letter}
+                  </span>
+
+                  ${Api.escapeHtml(category.name)}
+
+                  <span class="cat-count">
+                    ${rows.length}
+                    ${rows.length === 1 ? 'activity' : 'activities'}
+                  </span>
+
+                </summary>
+
+
+                <div class="cat-accordion-body">
+
+                  ${rows.map(row => `
+
+                    <div class="activity-row">
+
+                      <div class="activity-main">
+
+                        <div class="activity-title">
+                          ${Api.escapeHtml(row.activity)}
+                        </div>
+
+
+                        ${
+                          row.note
+                            ? `
+                              <div class="activity-note">
+                                ${Api.escapeHtml(row.note)}
+                              </div>
+                            `
+                            : ''
+                        }
+
+
+                        <div class="activity-evidence">
+
+                          Evidence needed:
+                          ${Api.escapeHtml(row.evidence)}
+
+                        </div>
+
+                      </div>
+
+
+                      <div class="activity-points">
+                        ${pointsBadges(row)}
+                      </div>
+
+                    </div>
+
+                  `).join('')}
+
+                </div>
+
+              </details>
+
+            `;
+
+          })
+          .join('');
+
+
+      wrap.innerHTML =
+        sections ||
+
+        `
+          <div class="empty-state">
+
+            <span class="glyph">—</span>
+
+            No matching activities.
+
+          </div>
+        `;
+
+    }
+
+
+    renderMappingAccordion('');
+
+
+    document
+      .getElementById('mappingSearch')
+      .addEventListener('input', event => {
+
+        renderMappingAccordion(event.target.value);
+
+      });
+
+
+    /* =====================================================
+       LEADERBOARD
+    ====================================================== */
+
+    let cachedLeaderboard = [];
+
+
+    async function loadLeaderboard() {
+
+      if (cachedLeaderboard.length) {
+        return renderLeaderboard();
+      }
+
+
+      try {
+
+        const data = await Api.request(
+          'GET',
+          '/api/public/leaderboard'
+        );
+
+
+        cachedLeaderboard =
+          data.leaderboard;
+
+
+        const departments = [
+
+          ...new Set(
+
+            cachedLeaderboard
+
+              .map(student =>
+                student.department
+              )
+
+              .filter(Boolean)
+
+          )
+
+        ];
+
+
+        const departmentSelect =
+          document.getElementById('lbDeptFilter');
+
+
+        departments.forEach(department => {
+
+          const option =
+            document.createElement('option');
+
+
+          option.value =
+            department;
+
+
+          option.textContent =
+            department;
+
+
+          departmentSelect.appendChild(option);
+
+        });
+
+
+        renderLeaderboard();
+
+      }
+
+      catch (error) {
+
+        document
+          .getElementById('lbTableBody')
+          .innerHTML = `
+
+            <tr>
+
+              <td
+                colspan="6"
+                style="text-align:center;"
+              >
+                ${Api.escapeHtml(error.message)}
+              </td>
+
+            </tr>
+
+          `;
+
+      }
+
+    }
+
+
+    function renderLeaderboard() {
+
+      const search =
+        (
+          document.getElementById('lbSearch').value || ''
+        )
+          .toLowerCase();
+
+
+      const year =
+        document.getElementById('lbYearFilter').value;
+
+
+      const department =
+        document.getElementById('lbDeptFilter').value;
+
+
+      const filtered =
+        cachedLeaderboard.filter(student => {
+
+
+          if (
+            year &&
+            String(student.year) !== year
+          ) {
+            return false;
+          }
+
+
+          if (
+            department &&
+            student.department !== department
+          ) {
+            return false;
+          }
+
+
+          if (
+            search &&
+
+            !(
+              student.name
+                .toLowerCase()
+                .includes(search) ||
+
+              (student.prn || '')
+                .toLowerCase()
+                .includes(search)
+            )
+          ) {
+            return false;
+          }
+
+
+          return true;
+
+        });
+
+
+      const tbody =
+        document.getElementById('lbTableBody');
+
+
+      if (!filtered.length) {
+
+        tbody.innerHTML = `
+
+          <tr>
+
+            <td
+              colspan="6"
+              style="text-align:center;"
+            >
+              No students match these filters.
+            </td>
+
+          </tr>
+
+        `;
+
+        return;
+
+      }
+
+
+      tbody.innerHTML =
+        filtered.map((student, index) => {
+
+
+          const rankClass =
+
+            index === 0
+              ? 'top1'
+
+              : index === 1
+                ? 'top2'
+
+                : index === 2
+                  ? 'top3'
+
+                  : '';
+
+
+          return `
+
+            <tr>
+
+              <td>
+
+                <span class="rank-badge ${rankClass}">
+                  #${index + 1}
+                </span>
+
+              </td>
+
+
+              <td>
+                ${Api.escapeHtml(student.name)}
+              </td>
+
+
+              <td class="mono">
+                ${Api.escapeHtml(student.prn || '—')}
+              </td>
+
+
+              <td>
+
+                ${
+                  student.year
+                    ? 'Year ' + Api.escapeHtml(String(student.year))
+                    : '—'
+                }
+
+              </td>
+
+
+              <td>
+                ${Api.escapeHtml(student.department || '—')}
+              </td>
+
+
+              <td class="mono">
+                ${student.totalPoints}
+              </td>
+
+            </tr>
+
+          `;
+
+        }).join('');
+
+    }
+
+
+    document
+      .getElementById('lbSearch')
+      .addEventListener(
+        'input',
+        renderLeaderboard
+      );
+
+
+    document
+      .getElementById('lbYearFilter')
+      .addEventListener(
+        'change',
+        renderLeaderboard
+      );
+
+
+    document
+      .getElementById('lbDeptFilter')
+      .addEventListener(
+        'change',
+        renderLeaderboard
+      );
+
+  </script>
+
+
+  <!-- =====================================================
+       WEBSITE MAINTENANCE STATUS
+  ====================================================== -->
+
+  <script>
+
+    (async () => {
+
+      try {
+
+        const response =
+          await fetch('/api/public/website-status');
+
+
+        const data =
+          await response.json();
+
+
+        if (data.offline) {
+
+          const safeMessage =
+            String(
+              data.message ||
+              'The SIBSA MAP Portal is under maintenance.'
+            )
+              .replace(/[<>]/g, '');
+
+
+          document.body.innerHTML = `
+
+            <div
+              style="
+                min-height:100vh;
+                display:grid;
+                place-items:center;
+                background:#142544;
+                color:white;
+                padding:24px;
+                text-align:center;
+                font-family:Arial,sans-serif;
+              "
+            >
+
+              <div>
+
+                <div style="font-size:48px;">
+                  🛠️
+                </div>
+
+                <h1>
+                  Website Temporarily Unavailable
+                </h1>
+
+                <p>
+                  ${safeMessage}
+                </p>
+
+              </div>
+
+            </div>
+
+          `;
+
+        }
+
+      }
+
+      catch (error) {
+        console.error(
+          'Unable to check website status:',
+          error
+        );
+      }
+
+    })();
+
+  </script>
+
+</body>
+
+</html>

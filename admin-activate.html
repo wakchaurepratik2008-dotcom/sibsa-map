@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Activate Admin Account — MAP Portal</title>
+<link rel="icon" type="image/png" href="sibsa-logo.png" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo-wrap">
+      <div class="ui-brand-badge">SIBSA</div>
+      <div class="org-name">Sanjivani Integrated B.Tech Students' Association</div>
+    </div>
+    <span class="eyebrow">Activate Admin Account</span>
+    <h1>Complete Your Admin Registration</h1>
+    <p class="sub">An existing admin already sent your email and invite code. Confirm them below and set a password.</p>
+
+    <div id="alertBox"></div>
+
+    <form id="activateForm">
+      <label for="email">Email</label>
+      <input id="email" type="email" required />
+
+      <label for="inviteCode">Invite code</label>
+      <input id="inviteCode" type="text" required style="text-transform:uppercase;" />
+
+      <label for="name">Full name</label>
+      <input id="name" type="text" required />
+
+      <label for="password">Set a password</label>
+      <input id="password" type="password" required minlength="8" pattern="(?=.*[A-Za-z])(?=.*[0-9]).{8,}" title="At least 8 characters, including a letter and a number" />
+      <p class="helper-text">At least 8 characters, with both letters and numbers.</p>
+
+      <button type="submit" class="btn btn-brass" style="width:100%;">Activate admin account</button>
+    </form>
+
+    <p class="foot-note"><a href="admin-login.html">Already activated? Log in instead</a></p>
+  </div>
+</div>
+
+<script src="api.js"></script>
+<script>
+  // Pre-fill email + invite code if the admin came from the emailed activation link
+  (function () {
+    const params = new URLSearchParams(window.location.search);
+    const email = params.get('email');
+    const code = params.get('code');
+    if (email) document.getElementById('email').value = email;
+    if (code) document.getElementById('inviteCode').value = code.toUpperCase();
+  })();
+
+  const alertBox = document.getElementById('alertBox');
+  function showError(msg) {
+    alertBox.innerHTML = `<div class="alert error">${Api.escapeHtml(msg)}</div>`;
+  }
+
+  document.getElementById('activateForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    alertBox.innerHTML = '';
+    const email = document.getElementById('email').value.trim();
+    const inviteCode = document.getElementById('inviteCode').value.trim();
+    const name = document.getElementById('name').value.trim();
+    const password = document.getElementById('password').value;
+    try {
+      const data = await Api.request('POST', '/api/auth/activate-admin', { email, inviteCode, name, password });
+      Api.setToken(data.token);
+      Api.setUser(data.user);
+      window.location.href = 'admin.html';
+    } catch (err) {
+      showError(err.message);
+    }
+  });
+</script>
+</body>
+</html>

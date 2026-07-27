@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Activate Your Account — MAP Portal</title>
+<link rel="icon" type="image/png" href="sibsa-logo.png" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo-wrap">
+      <div class="ui-brand-badge">SIBSA</div>
+      <div class="org-name">Sanjivani Integrated B.Tech Students' Association</div>
+    </div>
+    <span class="eyebrow">Activate Account</span>
+    <h1>Complete Your Registration</h1>
+    <p class="sub">Your admin already sent your PRN, email, and invite code. Confirm them below, set a password, and fill in the rest of your details.</p>
+
+    <div id="alertBox"></div>
+
+    <form id="activateForm">
+      <label for="prn">PRN number</label>
+      <input id="prn" type="text" required />
+
+      <label for="inviteCode">Invite code</label>
+      <input id="inviteCode" type="text" required style="text-transform:uppercase;" />
+
+      <label for="name">Full name</label>
+      <input id="name" type="text" required />
+
+      <label for="department">Department <span style="text-transform:none;font-weight:400;">(optional)</span></label>
+      <input id="department" type="text" />
+
+      <label for="phone">Mobile number <span style="text-transform:none;font-weight:400;">(optional)</span></label>
+      <input id="phone" type="tel" />
+
+      <label for="password">Set a password</label>
+      <input id="password" type="password" required minlength="8" pattern="(?=.*[A-Za-z])(?=.*[0-9]).{8,}" title="At least 8 characters, including a letter and a number" />
+      <p class="helper-text">At least 8 characters, with both letters and numbers.</p>
+
+      <button type="submit" class="btn btn-brass" style="width:100%;">Activate account</button>
+    </form>
+
+    <p class="foot-note"><a href="student-login.html">Already activated? Log in instead</a></p>
+  </div>
+</div>
+
+<script src="api.js"></script>
+<script>
+  // Pre-fill PRN + invite code if the student came from the emailed activation link
+  (function () {
+    const params = new URLSearchParams(window.location.search);
+    const prn = params.get('prn');
+    const code = params.get('code');
+    if (prn) document.getElementById('prn').value = prn;
+    if (code) document.getElementById('inviteCode').value = code.toUpperCase();
+  })();
+
+  const alertBox = document.getElementById('alertBox');
+  function showError(msg) {
+    alertBox.innerHTML = `<div class="alert error">${Api.escapeHtml(msg)}</div>`;
+  }
+
+  document.getElementById('activateForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    alertBox.innerHTML = '';
+    const prn = document.getElementById('prn').value.trim();
+    const inviteCode = document.getElementById('inviteCode').value.trim();
+    const name = document.getElementById('name').value.trim();
+    const department = document.getElementById('department').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const password = document.getElementById('password').value;
+    try {
+      const data = await Api.request('POST', '/api/auth/activate', { prn, inviteCode, name, department, phone, password });
+      Api.setToken(data.token);
+      Api.setUser(data.user);
+      window.location.href = 'student.html';
+    } catch (err) {
+      showError(err.message);
+    }
+  });
+</script>
+<script>
+(async()=>{try{const r=await fetch('/api/public/website-status');const d=await r.json();if(d.offline){document.body.innerHTML=`<div style="min-height:100vh;display:grid;place-items:center;background:#142544;color:white;padding:24px;text-align:center;font-family:Arial,sans-serif"><div><div style="font-size:48px">🛠️</div><h1>Website Temporarily Unavailable</h1><p>${String(d.message||'The SIBSA MAP Portal is under maintenance.').replace(/[<>]/g,'')}</p></div></div>`;}}catch(e){}})();
+</script>
+</body>
+</html>

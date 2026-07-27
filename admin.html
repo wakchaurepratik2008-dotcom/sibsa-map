@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin Desk — MAP Portal</title>
+<link rel="icon" type="image/png" href="sibsa-logo.png" />
+<link rel="stylesheet" href="style.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand brand-row"><span class="brand-mark"></span> MAP Portal <small>Admin Desk</small></div>
+
+  <div class="who">
+    <span id="whoName"></span>
+    <button id="profileBtn" class="btn btn-ghost btn-small" type="button">My Profile</button>
+    <button id="logoutBtn">Log out</button>
+  </div>
+</div>
+
+<div class="shell">
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">Full control</span>
+      <h1>Admin Desk</h1>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button class="btn btn-ghost btn-small" id="exportStudentsBtn">Export students (CSV)</button>
+      <button class="btn btn-ghost btn-small" id="exportSubmissionsBtn">Export submissions (CSV)</button>
+    </div>
+  </div>
+
+  <div id="alertBox"></div>
+  <div class="panel website-control">
+    <h2>🛡️ Website Control</h2>
+    <p class="helper-text">Put the public website into maintenance mode at any time. Admin login and Admin Desk remain accessible.</p>
+    <p><strong>Current status:</strong> <span id="websiteStatus"><span class="status-dot"></span>Loading...</span></p>
+    <label for="maintenanceMessage">Maintenance message</label>
+    <input id="maintenanceMessage" type="text" maxlength="300" value="The SIBSA MAP Portal is temporarily unavailable for maintenance." />
+    <button id="toggleWebsiteBtn" type="button" class="btn btn-danger">Stop Website</button>
+  </div>
+
+
+  <div class="panel">
+    <h2>Records vault management</h2>
+    <p class="helper-text">Set the password used to unlock the single official SIBSA Records Google Drive folder.</p>
+    <form id="recordsPasswordForm">
+      <label for="recPassword">Records password <span id="recPasswordStatus" style="text-transform:none;font-weight:400;"></span></label>
+      <input id="recPassword" type="text" required minlength="4" />
+      <button type="submit" class="btn btn-brass btn-small">Save password</button>
+    </form>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <h2>Invite students from an Excel list</h2>
+      <p class="helper-text">Upload a spreadsheet with columns <strong>Name, PRN, Email</strong> (Department and Year are optional columns). Each row gets an invite code automatically, and you'll get a new Excel file back with the codes — no codes are shown on screen.</p>
+      <label for="bulkFile">Student list (.xlsx or .csv)</label>
+      <input id="bulkFile" type="file" accept=".xlsx,.xls,.csv" />
+      <button id="downloadTemplateBtn" class="btn btn-ghost btn-small" type="button" style="margin-bottom:14px;">Download blank template</button>
+      <button id="processBulkBtn" class="btn btn-brass" style="width:100%;" type="button">Process list &amp; download invite codes</button>
+      <div id="bulkProgress" style="margin-top:14px;"></div>
+
+      <h2 style="margin-top:26px;">Pending invites</h2>
+      <p class="helper-text">Not yet activated. Use "Export code" for a single student, or "Export all" to download every pending invite code in one Excel sheet.</p>
+      <button id="exportAllInvitesBtn" class="btn btn-ghost btn-small" type="button" style="margin-bottom:12px;">Export all invite codes (Excel)</button>
+      <div id="invitesList"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Add a coordinator</h2>
+      <form id="addCoordForm">
+        <label for="cName">Name</label>
+        <input id="cName" type="text" required />
+        <label for="cEmail">Email</label>
+        <input id="cEmail" type="email" required />
+        <label for="cDept">Department <span style="text-transform:none;font-weight:400;">(optional)</span></label>
+        <input id="cDept" type="text" />
+        <label for="cPassword">Temporary password</label>
+        <input id="cPassword" type="password" required minlength="6" />
+        <button type="submit" class="btn btn-brass" style="width:100%;">Create coordinator account</button>
+      </form>
+
+      <h2 style="margin-top:26px;">Coordinators</h2>
+      <div id="coordList"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Invite another admin</h2>
+    <p class="helper-text">New admins can only be added by invitation from an existing admin. They'll get an invite code (emailed if SMTP is configured, otherwise share the link below manually) and set their own password.</p>
+    <form id="addAdminForm" class="grid-2" style="align-items:end;">
+      <div>
+        <label for="aName">Name</label>
+        <input id="aName" type="text" required />
+      </div>
+      <div>
+        <label for="aEmail">Email</label>
+        <input id="aEmail" type="email" required />
+      </div>
+      <div style="grid-column: 1 / -1;">
+        <button type="submit" class="btn btn-brass" style="width:100%;">Send admin invite</button>
+      </div>
+    </form>
+
+    <h2 style="margin-top:26px;">Pending admin invites</h2>
+    <div id="adminInvitesList"></div>
+
+    <h2 style="margin-top:26px;">Current admins</h2>
+    <div id="adminsList"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Leaderboard</h2>
+    <table id="leaderboardTable">
+      <thead><tr><th>Rank</th><th>Student</th><th>PRN</th><th>Year</th><th>Points</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="panel">
+    <h2>All submissions <span style="font-weight:400; font-size:0.8rem; color:var(--ink-soft);">(admin can override points/status and delete)</span></h2>
+    <div id="ledgerList" class="ledger"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Request a certificate</h2>
+    <p class="helper-text">Ask all students, or a specific set of students, to submit a particular certificate by a deadline. They'll see it on their dashboard until they submit or the deadline passes.</p>
+    <form id="certRequestForm">
+      <label for="creqTitle">Certificate title</label>
+      <input id="creqTitle" type="text" required placeholder="e.g. NPTEL Course Completion Certificate" />
+      <label for="creqDescription">Description / instructions <span style="text-transform:none;font-weight:400;">(optional)</span></label>
+      <textarea id="creqDescription" rows="2" style="width:100%;box-sizing:border-box;"></textarea>
+      <label for="creqDeadline">Deadline</label>
+      <input id="creqDeadline" type="datetime-local" required />
+      <label>Who is this for?</label>
+      <div style="display:flex; gap:16px; margin-bottom:10px;">
+        <label style="display:flex; align-items:center; gap:6px; text-transform:none; font-weight:400;"><input type="radio" name="creqTarget" value="all" checked /> All active students</label>
+        <label style="display:flex; align-items:center; gap:6px; text-transform:none; font-weight:400;"><input type="radio" name="creqTarget" value="specific" /> Specific students</label>
+      </div>
+      <div id="creqStudentPicker" style="display:none; max-height:180px; overflow-y:auto; border:1px solid var(--line); border-radius:8px; padding:10px; margin-bottom:14px;"></div>
+      <button type="submit" class="btn btn-brass" style="width:100%;">Send certificate request</button>
+    </form>
+
+    <h2 style="margin-top:26px;">Certificate requests</h2>
+    <div id="certRequestsList"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Active students</h2>
+    <p class="helper-text">Each student gets one Google Drive folder for every certificate they submit. Create the folder, share it with the student's email as <strong>Editor</strong>, then paste the folder link here — it will show in their profile every time they submit.</p>
+    <table id="studentsTable">
+      <thead><tr><th>Name</th><th>PRN</th><th>Year</th><th>Department</th><th>Email</th><th>Mobile</th><th>Points</th><th>Certificate folder</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+
+  <!-- Admin Profile Modal -->
+  <div id="profileModal" style="display:none;position:fixed;inset:0;background:rgba(15,29,54,.72);z-index:9999;padding:24px;overflow-y:auto;">
+    <div style="max-width:720px;margin:40px auto;background:#fff;border-radius:18px;padding:28px;box-shadow:0 24px 70px rgba(0,0,0,.25);position:relative;">
+      <button id="closeProfileBtn" type="button" aria-label="Close profile" style="position:absolute;right:18px;top:14px;border:0;background:transparent;font-size:28px;cursor:pointer;color:#142544;">×</button>
+
+      <span class="eyebrow">Administrator account</span>
+      <h2 style="margin-top:6px;">My Profile</h2>
+      <p class="helper-text">View and update your personal profile information.</p>
+
+      <div id="profileAlert"></div>
+
+      <div class="profile-modal-grid" style="margin-top:22px;"><form id="profileForm">
+          <label for="profileName">Full name</label>
+          <input id="profileName" type="text" required />
+
+          <label for="profileEmail">Email</label>
+          <input id="profileEmail" type="email" disabled />
+
+          <label for="profilePhone">Phone number</label>
+          <input id="profilePhone" type="text" placeholder="Enter phone number" />
+
+          <label for="profileDepartment">Department</label>
+          <input id="profileDepartment" type="text" placeholder="Enter department" />
+
+          <label for="profileBio">Bio</label>
+          <textarea id="profileBio" rows="4" maxlength="500" placeholder="Write a short bio..." style="width:100%;box-sizing:border-box;margin-bottom:16px;"></textarea>
+
+
+          <hr style="margin:22px 0;border:0;border-top:1px solid var(--line);">
+          <h3>Change Password</h3>
+          <label for="currentPassword">Current password</label><input id="currentPassword" type="password" autocomplete="current-password" />
+          <label for="newPassword">New password</label><input id="newPassword" type="password" minlength="6" autocomplete="new-password" />
+          <label for="confirmPassword">Confirm new password</label><input id="confirmPassword" type="password" minlength="6" autocomplete="new-password" />
+          <button type="submit" class="btn btn-brass" style="width:100%;">Save Changes</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+<script src="api.js"></script>
+<script>
+  const user = Api.requireAuth(['admin']);
+  document.getElementById('whoName').textContent = user.name + ' · Admin';
+  document.getElementById('logoutBtn').addEventListener('click', Api.logout);
+
+  const profileModal = document.getElementById('profileModal');
+  const profileBtn = document.getElementById('profileBtn');
+  const closeProfileBtn = document.getElementById('closeProfileBtn');
+  const profileAlert = document.getElementById('profileAlert');
+
+  function showProfileMessage(type, message) {
+    profileAlert.innerHTML = `<div class="alert ${type}">${Api.escapeHtml(message)}</div>`;
+  }
+
+  function closeProfileModal() {
+    profileModal.style.display = 'none';
+    document.body.style.overflow = '';
+  }
+
+  async function loadMyProfile() {
+    profileAlert.innerHTML = '';
+
+    try {
+      const data = await Api.request('GET', '/api/profile');
+      const profile = data.profile;
+
+      document.getElementById('profileName').value = profile.name || '';
+      document.getElementById('profileEmail').value = profile.email || '';
+      document.getElementById('profilePhone').value = profile.phone || '';
+      document.getElementById('profileDepartment').value = profile.department || '';
+      document.getElementById('profileBio').value = profile.bio || '';
+    } catch (err) {
+      showProfileMessage('error', err.message);
+    }
+  }
+
+  profileBtn.addEventListener('click', async () => {
+    profileModal.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+    await loadMyProfile();
+  });
+
+  closeProfileBtn.addEventListener('click', closeProfileModal);
+
+  profileModal.addEventListener('click', (event) => {
+    if (event.target === profileModal) closeProfileModal();
+  });
+
+
+  document.getElementById('profileForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    profileAlert.innerHTML = '';
+
+    const payload = {
+      name: document.getElementById('profileName').value.trim(),
+      phone: document.getElementById('profilePhone').value.trim(),
+      department: document.getElementById('profileDepartment').value.trim(),
+      bio: document.getElementById('profileBio').value.trim()
+    };
+
+    try {
+      const data = await Api.request('PUT', '/api/profile', payload);
+      const currentPassword = document.getElementById('currentPassword').value;
+      const newPassword = document.getElementById('newPassword').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+      if (currentPassword || newPassword || confirmPassword) {
+        if (!currentPassword || !newPassword || newPassword !== confirmPassword) throw new Error('Enter current password and matching new passwords.');
+        await Api.request('PUT', '/api/account/change-password', { currentPassword, newPassword });
+        document.getElementById('currentPassword').value=''; document.getElementById('newPassword').value=''; document.getElementById('confirmPassword').value='';
+      }
+      const profile = data.profile;
+
+      document.getElementById('whoName').textContent = profile.name + ' · Admin';
+
+      const savedUser = Api.getUser();
+      if (savedUser) {
+        savedUser.name = profile.name;
+        Api.setUser(savedUser);
+      }
+
+      showProfileMessage('success', 'Profile updated successfully.');
+    } catch (err) {
+      showProfileMessage('error', err.message);
+    }
+  });
+
+
+  const alertBox = document.getElementById('alertBox');
+  function showAlert(type, msg) {
+    alertBox.innerHTML = `<div class="alert ${type}">${Api.escapeHtml(msg)}</div>`;
+    setTimeout(() => { alertBox.innerHTML = ''; }, 4000);
+  }
+
+  const STATUS_LABEL = {
+    approved: 'Approved',
+    rejected: 'Rejected',
+    pending: 'Pending review',
+    needs_revision: 'Needs revision',
+  };
+
+  const HARDCOPY_TEXT = 'Please submit a hardcopy of this certificate to the coordinator\'s office for physical verification.';
+
+  let cachedStudents = [];
+  let cachedSubmissions = [];
+
+  // ---------- Invites ----------
+  let cachedInvites = [];
+
+  async function loadInvites() {
+    const data = await Api.request('GET', '/api/admin/invites');
+    cachedInvites = data.invites;
+    const box = document.getElementById('invitesList');
+    if (!data.invites.length) {
+      box.innerHTML = `<div class="empty-state" style="padding:16px 0;">No pending invites.</div>`;
+      return;
+    }
+    box.innerHTML = data.invites.map(inv => `
+      <div style="padding:12px 0; border-bottom:1px dashed var(--line);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <div style="font-weight:600;">${Api.escapeHtml(inv.name || '(name not set yet)')}</div>
+            <div class="mono" style="font-size:0.75rem; color:var(--ink-soft);">PRN ${Api.escapeHtml(inv.prn)}${inv.department ? ' · ' + Api.escapeHtml(inv.department) : ''}</div>
+            <div class="mono" style="font-size:0.75rem; color:var(--ink-soft);">${Api.escapeHtml(inv.email || 'no email on file')}</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-shrink:0;">
+            <button class="btn btn-ghost btn-small" data-id="${inv.id}" data-action="export-code">Export code</button>
+            <button class="btn btn-danger btn-small" data-id="${inv.id}" data-action="revoke-invite">Revoke</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+    box.querySelectorAll('[data-action="revoke-invite"]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('Revoke this invite?')) return;
+        try {
+          await Api.request('DELETE', `/api/admin/invites/${btn.dataset.id}`);
+          showAlert('success', 'Invite revoked.');
+        
+
+        } catch (err) {
+          showAlert('error', err.message);
+        }
+      });
+    });
+    box.querySelectorAll('[data-action="export-code"]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const inv = cachedInvites.find(i => i.id === btn.dataset.id);
+        if (!inv) return;
+        downloadInviteExcel([{
+          Name: inv.name || '', PRN: inv.prn, Email: inv.email || '',
+          Department: inv.department || '', Year: inv.year || '',
+          Status: 'Pending activation', 'Invite Code': inv.inviteCode,
+          'Activation Link': `${window.location.origin}/activate.html?prn=${encodeURIComponent(inv.prn)}&code=${encodeURIComponent(inv.inviteCode)}`,
+        }], `invite-code-${inv.prn}.xlsx`);
+      });
+    });
+  }
+
+  document.getElementById('exportAllInvitesBtn').addEventListener('click', () => {
+    if (!cachedInvites.length) return showAlert('error', 'No pending invites to export.');
+    const rows = cachedInvites.map(inv => ({
+      Name: inv.name || '', PRN: inv.prn, Email: inv.email || '',
+      Department: inv.department || '', Year: inv.year || '',
+      Status: 'Pending activation', 'Invite Code': inv.inviteCode,
+      'Activation Link': `${window.location.origin}/activate.html?prn=${encodeURIComponent(inv.prn)}&code=${encodeURIComponent(inv.inviteCode)}`,
+    }));
+    downloadInviteExcel(rows, `all-invite-codes-${new Date().toISOString().slice(0, 10)}.xlsx`);
+  });
+
+
+  // ---------- Website control ----------
+  let websiteOffline = false;
+  async function loadWebsiteControl(){ const d=await Api.request('GET','/api/admin/website-control'); websiteOffline=d.offline; document.getElementById('maintenanceMessage').value=d.message; document.getElementById('websiteStatus').innerHTML=`<span class="status-dot ${websiteOffline?'offline':''}"></span>${websiteOffline?'Website Offline / Maintenance':'Website Online'}`; const b=document.getElementById('toggleWebsiteBtn'); b.textContent=websiteOffline?'Start Website':'Stop Website'; b.className=websiteOffline?'btn btn-brass':'btn btn-danger'; }
+  document.getElementById('toggleWebsiteBtn').addEventListener('click',async()=>{ const next=!websiteOffline; if(!confirm(next?'Stop the public website and enable maintenance mode?':'Bring the website back online?')) return; await Api.request('PUT','/api/admin/website-control',{offline:next,message:document.getElementById('maintenanceMessage').value.trim()}); showAlert('success',next?'Website is now in maintenance mode.':'Website is now online.'); loadWebsiteControl(); });
+  loadWebsiteControl();
+  function downloadInviteExcel(rows, filename) {
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Invites');
+    XLSX.writeFile(wb, filename);
+  }
+
+  document.getElementById('downloadTemplateBtn').addEventListener('click', () => {
+    downloadInviteExcel([{ Name: '', PRN: '', Email: '', Department: '', Year: '' }], 'student-invite-template.xlsx');
+  });
+
+  document.getElementById('processBulkBtn').addEventListener('click', async () => {
+    const fileInput = document.getElementById('bulkFile');
+    const progressBox = document.getElementById('bulkProgress');
+    if (!fileInput.files.length) {
+      showAlert('error', 'Choose an Excel or CSV file first.');
+      return;
+    }
+    const file = fileInput.files[0];
+    progressBox.innerHTML = `<div class="alert success">Reading file...</div>`;
+
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      let rows;
+      try {
+        const wb = XLSX.read(e.target.result, { type: 'array' });
+        const sheet = wb.Sheets[wb.SheetNames[0]];
+        rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+      } catch (err) {
+        progressBox.innerHTML = `<div class="alert error">Could not read that file. Make sure it's a valid .xlsx or .csv.</div>`;
+        return;
+      }
+      if (!rows.length) {
+        progressBox.innerHTML = `<div class="alert error">The file has no rows.</div>`;
+        return;
+      }
+
+      const results = [];
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        progressBox.innerHTML = `<div class="alert success">Processing ${i + 1} of ${rows.length}...</div>`;
+        const name = String(row.Name || row.name || '').trim();
+        const prn = String(row.PRN || row.prn || '').trim();
+        const email = String(row.Email || row.email || '').trim();
+        const department = String(row.Department || row.department || '').trim();
+        const year = String(row.Year || row.year || '').trim();
+
+        if (!name || !prn || !email) {
+          results.push({ Name: name, PRN: prn, Email: email, Department: department, Year: year, Status: 'Skipped — missing Name/PRN/Email', 'Invite Code': '', 'Activation Link': '' });
+          continue;
+        }
+        try {
+          const data = await Api.request('POST', '/api/admin/invite-student', { prn, name, email, department, year });
+          results.push({
+            Name: name, PRN: prn, Email: email, Department: department, Year: year,
+            Status: data.email && data.email.sent ? 'Invited — email sent' : 'Invited — share code manually',
+            'Invite Code': data.invite.inviteCode,
+            'Activation Link': `${window.location.origin}/activate.html?prn=${encodeURIComponent(prn)}&code=${encodeURIComponent(data.invite.inviteCode)}`,
+          });
+        } catch (err) {
+          results.push({ Name: name, PRN: prn, Email: email, Department: department, Year: year, Status: `Failed — ${err.message}`, 'Invite Code': '', 'Activation Link': '' });
+        }
+      }
+
+      downloadInviteExcel(results, `invite-codes-${new Date().toISOString().slice(0, 10)}.xlsx`);
+      const successCount = results.filter(r => r.Status.startsWith('Invited')).length;
+      progressBox.innerHTML = `<div class="alert success">Done — ${successCount} of ${rows.length} invited. Results file downloaded.</div>`;
+      fileInput.value = '';
+      loadInvites();
+    };
+    reader.readAsArrayBuffer(file);
+  });
+
+
+  // ---------- Leaderboard ----------
+  async function loadLeaderboard() {
+    const data = await Api.request('GET', '/api/admin/leaderboard');
+    const tbody = document.querySelector('#leaderboardTable tbody');
+    if (!data.leaderboard.length) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--ink-soft);">No students yet</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = data.leaderboard.map((s, i) => `
+      <tr>
+        <td class="mono">#${i + 1}</td>
+        <td>${Api.escapeHtml(s.name)}</td>
+        <td class="mono">${Api.escapeHtml(s.prn || '—')}</td>
+        <td>${s.year ? 'Year ' + Api.escapeHtml(String(s.year)) : '—'}</td>
+        <td class="mono">${s.totalPoints}</td>
+      </tr>
+    `).join('');
+  }
+
+  // ---------- Coordinators ----------
+  async function loadCoordinators() {
+    const data = await Api.request('GET', '/api/admin/coordinators');
+    const box = document.getElementById('coordList');
+    if (!data.coordinators.length) {
+      box.innerHTML = `<div class="empty-state" style="padding:16px 0;">No coordinators yet.</div>`;
+      return;
+    }
+    box.innerHTML = data.coordinators.map(c => `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px dashed var(--line);">
+        <div>
+          <div style="font-weight:600;">${Api.escapeHtml(c.name)}</div>
+          <div class="mono" style="font-size:0.75rem; color:var(--ink-soft);">${Api.escapeHtml(c.email)}${c.department ? ' · ' + Api.escapeHtml(c.department) : ''}</div>
+        </div>
+        <button class="btn btn-danger btn-small" data-id="${c.id}" data-action="delete-coordinator">Remove</button>
+      </div>
+    `).join('');
+    box.querySelectorAll('[data-action="delete-coordinator"]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('Remove this coordinator account?')) return;
+        try {
+          await Api.request('DELETE', `/api/admin/coordinators/${btn.dataset.id}`);
+          showAlert('success', 'Coordinator removed.');
+          loadCoordinators();
+        } catch (err) {
+          showAlert('error', err.message);
+        }
+      });
+    });
+  }
+
+  document.getElementById('addCoordForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('cName').value.trim();
+    const email = document.getElementById('cEmail').value.trim();
+    const department = document.getElementById('cDept').value.trim();
+    const password = document.getElementById('cPassword').value;
+    try {
+      await Api.request('POST', '/api/admin/coordinators', { name, email, department, password });
+      showAlert('success', 'Coordinator created.');
+      e.target.reset();
+      loadCoordinators();
+    } catch (err) {
+      showAlert('error', err.message);
+    }
+  });
+
+  // ---------- Admins (invite / list / remove) ----------
+  async function loadAdminInvites() {
+    const data = await Api.request('GET', '/api/admin/admin-invites');
+    const box = document.getElementById('adminInvitesList');
+    if (!data.invites.length) {
+      box.innerHTML = `<div class="empty-state" style="padding:16px 0;">No pending admin invites.</div>`;
+      return;
+    }
+    box.innerHTML = data.invites.map(inv => `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px dashed var(--line);">
+        <div>
+          <div style="font-weight:600;">${Api.escapeHtml(inv.name)}</div>
+          <div class="mono" style="font-size:0.75rem; color:var(--ink-soft);">${Api.escapeHtml(inv.email)} · code: ${Api.escapeHtml(inv.inviteCode)}</div>
+        </div>
+        <button class="btn btn-danger btn-small" data-id="${inv.id}" data-action="revoke-admin-invite">Revoke</button>
+      </div>
+    `).join('');
+    box.querySelectorAll('[data-action="revoke-admin-invite"]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('Revoke this admin invite?')) return;
+        try {
+          await Api.request('DELETE', `/api/admin/admin-invites/${btn.dataset.id}`);
+          showAlert('success', 'Admin invite revoked.');
+          loadAdminInvites();
+        } catch (err) {
+          showAlert('error', err.message);
+        }
+      });
+    });
+  }
+
+  async function loadAdmins() {
+    const data = await Api.request('GET', '/api/admin/admins');
+    const box = document.getElementById('adminsList');
+    box.innerHTML = data.admins.map(a => `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px dashed var(--line);">
+        <div>
+          <div style="font-weight:600;">${Api.escapeHtml(a.name)}${a.id === user.id ? ' <span style="font-weight:400; color:var(--ink-soft);">(you)</span>' : ''}</div>
+          <div class="mono" style="font-size:0.75rem; color:var(--ink-soft);">${Api.escapeHtml(a.email)}</div>
+        </div>
+        ${a.id === user.id ? '' : `<button class="btn btn-danger btn-small" data-id="${a.id}" data-action="delete-admin">Remove</button>`}
+      </div>
+    `).join('');
+    box.querySelectorAll('[data-action="delete-admin"]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('Remove this admin account?')) return;
+        try {
+          await Api.request('DELETE', `/api/admin/admins/${btn.dataset.id}`);
+          showAlert('success', 'Admin removed.');
+          loadAdmins();
+        } catch (err) {
+          showAlert('error', err.message);
+        }
+      });
+    });
+  }
+
+  document.getElementById('addAdminForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('aName').value.trim();
+    const email = document.getElementById('aEmail').value.trim();
+    try {
+      const data = await Api.request('POST', '/api/admin/invite-admin', { name, email });
+      if (data.email && data.email.sent) {
+        showAlert('success', 'Admin invite sent by email.');
+      } else {
+        showAlert('success', 'Invite created — the code is shown below under "Pending admin invites" to share manually.');
+      }
+      e.target.reset();
+      loadAdminInvites();
+    } catch (err) {
+      showAlert('error', err.message);
+    }
+  });
+
+  // ---------- Submissions ----------
+  async function loadSubmissions() {
+    const data = await Api.request('GET', '/api/admin/submissions');
+    cachedSubmissions = data.submissions;
+    renderSubmissions();
+  }
+
+  function renderSubmissions() {
+    const list = document.getElementById('ledgerList');
+    const sorted = [...cachedSubmissions].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    if (!sorted.length) {
+      list.innerHTML = `<div class="empty-state"><span class="glyph">—</span>No submissions yet.</div>`;
+      return;
+    }
+    list.innerHTML = sorted.map(s => `
+      <div class="ledger-row">
+        <div class="ledger-date">${Api.fmtDate(s.createdAt)}</div>
+        <div class="ledger-body">
+          <div class="title">${Api.escapeHtml(s.title)}<span class="category-tag">${Api.escapeHtml(s.category || 'Certification')}</span></div>
+          <div class="meta">${Api.escapeHtml(s.studentName)} · PRN <span class="mono">${Api.escapeHtml(s.studentPrn || '—')}</span> · <span class="view-profile-link" data-student-id="${s.studentId}">View student account</span></div>
+          <button type="button" class="btn btn-ghost btn-small view-certificate-btn" data-link="${Api.escapeHtml(s.driveLink)}">View Certificate</button>
+          ${s.reviewedBy ? `<div class="meta">Reviewed by ${Api.escapeHtml(s.reviewedBy)} (${s.reviewerRole})</div>` : ''}
+          <form class="review-form" data-id="${s.id}" style="margin-top:14px;">
+            <div style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap;">
+              <div style="width:110px; margin-bottom:0;">
+                <label style="margin-bottom:4px;">Points</label>
+                <input type="number" min="0" class="pts-input" value="${s.points || 0}" style="margin-bottom:0;" />
+              </div>
+              <div style="width:170px; margin-bottom:0;">
+                <label style="margin-bottom:4px;">Decision</label>
+                <select class="status-input" style="margin-bottom:0;">
+                  <option value="pending" ${s.status === 'pending' ? 'selected' : ''}>Pending</option>
+                  <option value="approved" ${s.status === 'approved' ? 'selected' : ''}>Approve</option>
+                  <option value="needs_revision" ${s.status === 'needs_revision' ? 'selected' : ''}>Needs revision</option>
+                  <option value="rejected" ${s.status === 'rejected' ? 'selected' : ''}>Reject</option>
+                </select>
+              </div>
+              <div style="flex:1; min-width:200px; margin-bottom:0;">
+                <label style="margin-bottom:4px;">Feedback</label>
+                <input type="text" class="feedback-input" value="${Api.escapeHtml(s.feedback || '')}" style="margin-bottom:0;" />
+              </div>
+            </div>
+            <div style="display:flex; gap:10px; margin-top:10px;">
+              <button type="button" class="btn btn-ghost btn-small hardcopy-btn">+ Request hardcopy</button>
+              <button type="submit" class="btn btn-brass btn-small">Save decision</button>
+              <button type="button" class="btn btn-danger btn-small" data-action="delete-sub" data-id="${s.id}">Delete</button>
+            </div>
+          </form>
+        </div>
+        <div class="ledger-side">
+          <span class="stamp ${s.status}">${STATUS_LABEL[s.status] || s.status}</span>
+        </div>
+      </div>
+    `).join('');
+
+    document.querySelectorAll('.view-profile-link').forEach(link => {
+      link.addEventListener('click', async () => {
+        try {
+          const data = await Api.request('GET', `/api/admin/students/${link.dataset.studentId}/profile`);
+          Api.renderProfileModal(data.profile);
+        } catch (err) {
+          showAlert('error', err.message);
+        }
+      });
+    });
+
+    document.querySelectorAll('.view-certificate-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.open(btn.dataset.link, '_blank', 'noopener');
+      });
+    });
+
+    document.querySelectorAll('.hardcopy-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const form = btn.closest('.review-form');
+        form.querySelector('.feedback-input').value = HARDCOPY_TEXT;
+        form.querySelector('.status-input').value = 'needs_revision';
+      });
+    });
+
+    document.querySelectorAll('.review-form').forEach(form => {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = form.dataset.id;
+        const points = Number(form.querySelector('.pts-input').value);
+        const status = form.querySelector('.status-input').value;
+        const feedback = form.querySelector('.feedback-input').value;
+        try {
+          await Api.request('PUT', `/api/admin/submissions/${id}`, { points, status, feedback });
+          showAlert('success', 'Updated.');
+          loadSubmissions();
+          loadLeaderboard();
+          loadStudents();
+        } catch (err) {
+          showAlert('error', err.message);
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-action="delete-sub"]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('Delete this submission permanently?')) return;
+        try {
+          await Api.request('DELETE', `/api/admin/submissions/${btn.dataset.id}`);
+          showAlert('success', 'Submission deleted.');
+          loadSubmissions();
+          loadLeaderboard();
+        } catch (err) {
+          showAlert('error', err.message);
+        }
+      });
+    });
+  }
+
+  // ---------- Students ----------
+  async function loadStudents() {
+    const data = await Api.request('GET', '/api/admin/students');
+    cachedStudents = data.students;
+    const tbody = document.querySelector('#studentsTable tbody');
+    if (!data.students.length) {
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--ink-soft);">No students yet</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = data.students.map(s => `
+      <tr>
+        <td>${Api.escapeHtml(s.name)}</td>
+        <td class="mono">${Api.escapeHtml(s.prn || '—')}</td>
+        <td>${s.year ? 'Year ' + Api.escapeHtml(String(s.year)) : '—'}</td>
+        <td>${Api.escapeHtml(s.department || '—')}</td>
+        <td class="mono">${Api.escapeHtml(s.email || '—')}</td>
+        <td class="mono">${Api.escapeHtml(s.phone || '—')}</td>
+        <td class="mono">${s.totalPoints}</td>
+        <td style="white-space:nowrap;">
+          ${s.driveFolderLink
+            ? `<a class="btn btn-ghost btn-small" href="${Api.escapeHtml(s.driveFolderLink)}" target="_blank" rel="noopener">Open folder</a>
+               <button class="btn btn-ghost btn-small" data-id="${s.id}" data-link="${Api.escapeHtml(s.driveFolderLink)}" data-action="edit-folder">Edit</button>`
+            : `<span class="stamp pending" style="margin-right:6px;">Not set</span>
+               <button class="btn btn-ghost btn-small" data-id="${s.id}" data-link="" data-action="edit-folder">Give access</button>`}
+        </td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-ghost btn-small" data-id="${s.id}" data-action="view-student">View account</button>
+          <button class="btn btn-ghost btn-small" data-id="${s.id}" data-year="${s.year || ''}" data-dept="${Api.escapeHtml(s.department || '')}" data-action="edit-student">Edit</button>
+          <button class="btn btn-danger btn-small" data-id="${s.id}" data-action="delete-student">Remove</button>
+        </td>
+      </tr>
+    `).join('');
+    tbody.querySelectorAll('[data-action="edit-folder"]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const link = prompt(
+          'Paste this student\'s certificate Drive folder link (create it, share it with their email as Editor, then paste the folder link here):',
+          btn.dataset.link || ''
+        );
+        if (link === null) return;
+        try {
+          await Api.request('PUT', `/api/admin/students/${btn.dataset.id}`, { driveFolderLink: link.trim() });
+          showAlert('success', 'Certificate folder saved. The student will see it in their profile.');
+          loadStudents();
+        } catch (err) {
+          showAlert('error', err.message);
+        }
+      });
+    });
+    tbody.querySelectorAll('[data-action="edit-student"]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const newYear = prompt('Update current year (1-6, or leave blank to clear):', btn.dataset.year || '');
+        if (newYear === null) return;
+        const newDept = prompt('Update department:', btn.dataset.dept || '');
+        if (newDept === null) return;
+        try {
+          await Api.request('PUT', `/api/admin/students/${btn.dataset.id}`, { year: newYear || null, department: newDept });
+          showAlert('success', 'Student updated.');
+          loadStudents();
+          loadLeaderboard();
+        } catch (err) {
+          showAlert('error', err.message);
+        }
+      });
+    });
+    tbody.querySelectorAll('[data-action="view-student"]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        try {
+          const data = await Api.request('GET', `/api/admin/students/${btn.dataset.id}/profile`);
+          Api.renderProfileModal(data.profile);
+        } catch (err) {
+          showAlert('error', err.message);
+        }
+      });
+    });
+    tbody.querySelectorAll('[data-action="delete-student"]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('Remove this student account? Their submissions stay in the log.')) return;
+        try {
+          await Api.request('DELETE', `/api/admin/students/${btn.dataset.id}`);
+          showAlert('success', 'Student removed.');
+          loadStudents();
+          loadLeaderboard();
+        } catch (err) {
+          showAlert('error', err.message);
+        }
+      });
+    });
+  }
+
+  // ---------- CSV Export ----------
+  document.getElementById('exportStudentsBtn').addEventListener('click', () => {
+    if (!cachedStudents.length) return showAlert('error', 'No students to export yet.');
+    const rows = [['Name', 'PRN', 'Year', 'Department', 'Email', 'Phone', 'Total Approved Points', 'Certificate Drive Folder']];
+    cachedStudents.forEach(s => rows.push([s.name, s.prn || '', s.year || '', s.department || '', s.email || '', s.phone || '', s.totalPoints, s.driveFolderLink || '']));
+    Api.downloadCsv(`students-export-${new Date().toISOString().slice(0,10)}.csv`, rows);
+  });
+
+  document.getElementById('exportSubmissionsBtn').addEventListener('click', () => {
+    if (!cachedSubmissions.length) return showAlert('error', 'No submissions to export yet.');
+    const rows = [['Student', 'PRN', 'Category', 'Title', 'Drive Link', 'Status', 'Points', 'Reviewed By', 'Feedback', 'Submitted On']];
+    cachedSubmissions.forEach(s => rows.push([
+      s.studentName, s.studentPrn || '', s.category || '', s.title, s.driveLink,
+      STATUS_LABEL[s.status] || s.status, s.points, s.reviewedBy || '', s.feedback || '', Api.fmtDate(s.createdAt),
+    ]));
+    Api.downloadCsv(`submissions-export-${new Date().toISOString().slice(0,10)}.csv`, rows);
+  });
+
+  // ---------- Records vault management ----------
+  async function loadRecords() {
+    const data = await Api.request('GET', '/api/admin/records');
+    document.getElementById('recPasswordStatus').textContent = data.hasPassword ? '(password is set — saving replaces it)' : '(not set yet)';
+  }
+
+  document.getElementById('recordsPasswordForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const password = document.getElementById('recPassword').value;
+    try {
+      await Api.request('POST', '/api/admin/records/password', { password });
+      showAlert('success', 'Records password saved.');
+      e.target.reset();
+      loadRecords();
+    } catch (err) {
+      showAlert('error', err.message);
+    }
+  });
+
+
+  // ---------- Certificate requests ----------
+  const CREQ_STATUS_LABEL = { active: 'Active', expired: 'Deadline passed', closed: 'Closed' };
+  const CREQ_STATUS_CLASS = { active: 'approved', expired: 'rejected', closed: 'needs_revision' };
+
+  document.querySelectorAll('input[name="creqTarget"]').forEach(radio => {
+    radio.addEventListener('change', () => {
+      const picker = document.getElementById('creqStudentPicker');
+      picker.style.display = document.querySelector('input[name="creqTarget"]:checked').value === 'specific' ? 'block' : 'none';
+    });
+  });
+
+  function renderStudentPicker() {
+    const picker = document.getElementById('creqStudentPicker');
+    if (!cachedStudents.length) {
+      picker.innerHTML = `<div class="empty-state" style="padding:8px 0;">No active students yet.</div>`;
+      return;
+    }
+    picker.innerHTML = cachedStudents.map(s => `
+      <label style="display:flex; align-items:center; gap:8px; padding:4px 0; text-transform:none; font-weight:400;">
+        <input type="checkbox" class="creq-student-cb" value="${s.id}" />
+        ${Api.escapeHtml(s.name)} <span class="mono" style="font-size:0.75rem;color:var(--ink-soft);">PRN ${Api.escapeHtml(s.prn || '—')}</span>
+      </label>
+    `).join('');
+  }
+
+  document.getElementById('certRequestForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const title = document.getElementById('creqTitle').value.trim();
+    const description = document.getElementById('creqDescription').value.trim();
+    const deadlineLocal = document.getElementById('creqDeadline').value;
+    const target = document.querySelector('input[name="creqTarget"]:checked').value;
+    let targetStudentIds = [];
+    if (target === 'specific') {
+      targetStudentIds = Array.from(document.querySelectorAll('.creq-student-cb:checked')).map(cb => cb.value);
+      if (!targetStudentIds.length) return showAlert('error', 'Pick at least one student, or choose "All active students".');
+    }
+    try {
+      await Api.request('POST', '/api/admin/certificate-requests', {
+        title, description,
+        deadline: new Date(deadlineLocal).toISOString(),
+        targetStudentIds,
+      });
+      showAlert('success', 'Certificate request sent.');
+      e.target.reset();
+      document.getElementById('creqStudentPicker').style.display = 'none';
+      loadCertRequests();
+    } catch (err) {
+      showAlert('error', err.message);
+    }
+  });
+
+  async function loadCertRequests() {
+    const data = await Api.request('GET', '/api/admin/certificate-requests');
+    const list = document.getElementById('certRequestsList');
+    if (!data.requests.length) {
+      list.innerHTML = `<div class="empty-state" style="padding:16px 0;">No certificate requests yet.</div>`;
+      return;
+    }
+    const sorted = [...data.requests].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    list.innerHTML = sorted.map(r => `
+      <div style="padding:12px 0; border-bottom:1px dashed var(--line);">
+        <div style="display:flex; justify-content:space-between; gap:10px; align-items:flex-start; flex-wrap:wrap;">
+          <div>
+            <div style="font-weight:600;">${Api.escapeHtml(r.title)}</div>
+            <div style="font-size:0.78rem; color:var(--ink-soft);">Deadline: ${Api.fmtDate(r.deadline)} · ${r.submittedCount}/${r.targetCount} submitted · by ${Api.escapeHtml(r.createdByName)} (${r.createdByRole})</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-shrink:0; align-items:center;">
+            <span class="stamp ${CREQ_STATUS_CLASS[r.effectiveStatus] || ''}">${CREQ_STATUS_LABEL[r.effectiveStatus] || r.effectiveStatus}</span>
+            <button class="btn btn-ghost btn-small" data-id="${r.id}" data-action="view-creq">View</button>
+            ${r.status === 'closed'
+              ? `<button class="btn btn-ghost btn-small" data-id="${r.id}" data-action="reopen-creq">Reopen</button>`
+              : `<button class="btn btn-ghost btn-small" data-id="${r.id}" data-action="close-creq">Close</button>`}
+            <button class="btn btn-danger btn-small" data-id="${r.id}" data-action="delete-creq">Delete</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    list.querySelectorAll('[data-action="view-creq"]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        try {
+          const detail = await Api.request('GET', `/api/admin/certificate-requests/${btn.dataset.id}/detail`);
+          renderCertRequestDetail(detail);
+        } catch (err) {
+          showAlert('error', err.message);
+        }
+      });
+    });
+    list.querySelectorAll('[data-action="close-creq"]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        try {
+          await Api.request('PUT', `/api/admin/certificate-requests/${btn.dataset.id}/close`);
+          showAlert('success', 'Request closed.');
+          loadCertRequests();
+        } catch (err) { showAlert('error', err.message); }
+      });
+    });
+    list.querySelectorAll('[data-action="reopen-creq"]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        try {
+          await Api.request('PUT', `/api/admin/certificate-requests/${btn.dataset.id}/reopen`);
+          showAlert('success', 'Request reopened.');
+          loadCertRequests();
+        } catch (err) { showAlert('error', err.message); }
+      });
+    });
+    list.querySelectorAll('[data-action="delete-creq"]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('Delete this certificate request and all its submissions?')) return;
+        try {
+          await Api.request('DELETE', `/api/admin/certificate-requests/${btn.dataset.id}`);
+          showAlert('success', 'Request deleted.');
+          loadCertRequests();
+        } catch (err) { showAlert('error', err.message); }
+      });
+    });
+  }
+
+  function renderCertRequestDetail(detail) {
+    const submittedHtml = detail.submissions.length
+      ? detail.submissions.map(s => `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px dashed var(--line);">
+            <div>${Api.escapeHtml(s.studentName)} <span class="mono" style="font-size:0.75rem;color:var(--ink-soft);">PRN ${Api.escapeHtml(s.prn || '—')}</span></div>
+            <button type="button" class="btn btn-ghost btn-small creq-view-link-btn" data-link="${Api.escapeHtml(s.driveLink)}">View link</button>
+          </div>
+        `).join('')
+      : `<div class="empty-state" style="padding:12px 0;">No submissions yet.</div>`;
+
+    const pendingHtml = detail.pendingStudents.length
+      ? detail.pendingStudents.map(s => `<div style="padding:4px 0;">${Api.escapeHtml(s.name)} <span class="mono" style="font-size:0.75rem;color:var(--ink-soft);">PRN ${Api.escapeHtml(s.prn || '—')}</span></div>`).join('')
+      : `<div class="empty-state" style="padding:12px 0;">Everyone targeted has submitted.</div>`;
+
+    Api.openModal(`
+      <h2 style="margin-bottom:4px;">${Api.escapeHtml(detail.request.title)}</h2>
+      <div style="font-size:0.8rem; color:var(--ink-soft); margin-bottom:14px;">Deadline: ${Api.fmtDate(detail.request.deadline)}${detail.request.description ? ' · ' + Api.escapeHtml(detail.request.description) : ''}</div>
+      <h3 style="font-size:0.9rem; margin-bottom:8px;">Submitted (${detail.submissions.length})</h3>
+      <div style="margin-bottom:18px;">${submittedHtml}</div>
+      <h3 style="font-size:0.9rem; margin-bottom:8px;">Still pending (${detail.pendingStudents.length})</h3>
+      <div>${pendingHtml}</div>
+    `);
+
+    document.querySelectorAll('.creq-view-link-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        window.open(btn.dataset.link, '_blank', 'noopener');
+      });
+    });
+  }
+
+  loadInvites();
+  loadLeaderboard();
+  loadCoordinators();
+  loadSubmissions();
+  loadStudents().then(renderStudentPicker);
+  loadRecords();
+  loadAdminInvites();
+  loadAdmins();
+  loadCertRequests();
+</script>
+</body>
+</html>
